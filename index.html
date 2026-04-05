@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CineMatch – Watch What Matches You</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --red: #e50914;
+  --red-dark: #b20710;
+  --gold: #f5c518;
+  --purple: #7c3aed;
+  --bg: #080808;
+  --bg2: #111111;
+  --bg3: #181818;
+  --bg4: #222222;
+  --text: #ffffff;
+  --muted: #999999;
+  --border: rgba(255,255,255,0.08);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+
+/* ─── SCROLLBAR ─────────────────────────────── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent;  }
+::-webkit-scrollbar-thumb { background: transparent; border-radius: 2px; }
+
+/* ─── NAVBAR ─────────────────────────────────── */
+nav {
+  position: fixed; top:0; left:0; right:0; z-index: 1000;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px; height: 64px;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, transparent 100%);
+  border-bottom: 0.5px solid rgba(255,255,255,0.06);
+  backdrop-filter: blur(2px);
+  transition: background 0.3s;
+}
+nav.scrolled { background: rgba(8,8,8,0.98); }
+.nav-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px; letter-spacing: 2px;
+  background: linear-gradient(135deg, #e50914, #ff6b35);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.nav-links { display: flex; gap: 28px; }
+.nav-links a {
+  color: #ccc; font-size: 13px; font-weight: 400;
+  text-decoration: none; letter-spacing: 0.3px;
+  transition: color 0.2s;
+  position: relative;
+}
+.nav-links a::after {
+  content:''; position:absolute; bottom:-4px; left:0; right:0;
+  height:1.5px; background:var(--red); transform: scaleX(0);
+  transition: transform 0.2s;
+}
+.nav-links a:hover { color:#fff; }
+.nav-links a:hover::after { transform: scaleX(1); }
+.nav-links a.active { color:#fff; }
+.nav-links a.active::after { transform: scaleX(1); }
+.nav-right { display:flex; align-items:center; gap:16px; }
+.nav-search {
+  display:flex; align-items:center; gap:8px;
+  background: rgba(255,255,255,0.07); border: 0.5px solid rgba(255,255,255,0.12);
+  border-radius: 6px; padding: 6px 12px;
+}
+.nav-search input {
+  background:none; border:none; outline:none;
+  color:#fff; font-size:13px; width:140px; font-family: 'DM Sans', sans-serif;
+}
+.nav-search input::placeholder { color:#666; }
+.nav-search svg { color:#666; flex-shrink:0; }
+.btn-login {
+  background:transparent; border:0.5px solid rgba(255,255,255,0.2);
+  color:#ccc; padding:7px 18px; border-radius:6px;
+  font-size:13px; cursor:pointer; font-family:'DM Sans',sans-serif;
+  transition: all 0.2s;
+}
+.btn-login:hover { border-color:#fff; color:#fff; }
+.btn-signup {
+  background: var(--red); border:none; color:#fff;
+  padding:7px 20px; border-radius:6px; font-size:13px;
+  font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif;
+  transition: background 0.2s;
+}
+.btn-signup:hover { background: var(--red-dark); }
+
+/* ─── HERO ───────────────────────────────────── */
+.hero {
+  position: relative; min-height: 100vh;
+  display: flex; align-items: flex-end; padding-bottom: 80px;
+  overflow: hidden;
+}
+.hero-bg {
+  position:absolute; inset:0; z-index:0;
+  background: 
+    radial-gradient(ellipse 80% 60% at 70% 40%, rgba(124,58,237,0.25) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 20% 80%, rgba(229,9,20,0.2) 0%, transparent 50%),
+    linear-gradient(to bottom, rgba(8,8,8,0.3) 0%, rgba(8,8,8,0.5) 60%, rgba(8,8,8,1) 100%),
+    linear-gradient(135deg, #0a0012 0%, #120008 30%, #000a1a 60%, #080808 100%);
+}
+.hero-noise {
+  position:absolute; inset:0; z-index:1; opacity:0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.hero-poster-group {
+  position:absolute; right:-20px; top:0; bottom:0; z-index:2;
+  display:flex; align-items:center; gap:12px; padding: 80px 0;
+  opacity:0.55; pointer-events:none;
+}
+.hero-poster {
+  width:160px; height:240px; border-radius:10px;
+  flex-shrink:0;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+}
+.hero-poster:nth-child(odd) { transform: translateY(-20px); }
+.hero-poster:nth-child(even) { transform: translateY(20px); }
+.hp1 { background: linear-gradient(135deg,#1a0533,#4a0e82,#8b1e8b); }
+.hp2 { background: linear-gradient(135deg,#1a0505,#6b1010,#c0392b); }
+.hp3 { background: linear-gradient(135deg,#051a10,#0e4a28,#1e8b5a); }
+.hp4 { background: linear-gradient(135deg,#05101a,#0e2a4a,#1e5a8b); }
+.hp5 { background: linear-gradient(135deg,#1a1505,#4a3a0e,#8b6e1e); }
+.hp6 { background: linear-gradient(135deg,#1a0a05,#6b3010,#c05a2b); }
+
+.hero-content {
+  position:relative; z-index:10; padding: 0 48px 0;
+  max-width: 620px; animation: heroFadeUp 0.8s ease both;
+}
+@keyframes heroFadeUp {
+  from { opacity:0; transform: translateY(30px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+.hero-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  background: rgba(229,9,20,0.15); border: 0.5px solid rgba(229,9,20,0.4);
+  color: #ff6b6b; font-size:11px; font-weight:600;
+  padding:4px 12px; border-radius:20px; letter-spacing:1px;
+  margin-bottom:18px; text-transform:uppercase;
+}
+.hero-badge::before { content:''; width:6px; height:6px; background:#e50914; border-radius:50%; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+.hero-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(52px, 8vw, 88px);
+  line-height: 0.95; letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+.hero-title .line1 { display:block; color:#fff; }
+.hero-title .line2 {
+  display:block;
+  background: linear-gradient(90deg, #e50914, #ff6b35, #f5c518);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero-tagline {
+  font-family: 'DM Serif Display', serif;
+  font-style: italic; color: #aaa; font-size: 18px;
+  margin-bottom: 14px; margin-top:8px;
+}
+.hero-desc {
+  font-size:15px; color:#888; line-height:1.7; max-width:480px;
+  margin-bottom:28px;
+}
+.hero-actions { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:36px; }
+.btn-play {
+  display:inline-flex; align-items:center; gap:10px;
+  background:var(--red); color:#fff; border:none;
+  padding:13px 28px; border-radius:8px; font-size:15px; font-weight:600;
+  cursor:pointer; font-family:'DM Sans',sans-serif;
+  transition: all 0.2s; letter-spacing:0.3px;
+}
+.btn-play:hover { background:var(--red-dark); transform:translateY(-1px); box-shadow:0 8px 24px rgba(229,9,20,0.35); }
+.btn-play svg { width:16px; height:16px; fill:#fff; }
+.btn-info {
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(255,255,255,0.1); color:#fff;
+  border:0.5px solid rgba(255,255,255,0.2);
+  padding:13px 28px; border-radius:8px; font-size:15px;
+  cursor:pointer; font-family:'DM Sans',sans-serif;
+  transition: all 0.2s; backdrop-filter:blur(8px);
+}
+.btn-info:hover { background:rgba(255,255,255,0.18); }
+.hero-meta { display:flex; align-items:center; gap:20px; }
+.hero-rating {
+  display:inline-flex; align-items:center; gap:5px;
+  background: rgba(245,197,24,0.12); border: 0.5px solid rgba(245,197,24,0.3);
+  padding:4px 10px; border-radius:4px;
+  font-size:12px; font-weight:600; color:var(--gold);
+}
+.hero-tags { display:flex; gap:6px; }
+.hero-tag {
+  background:rgba(255,255,255,0.06); border:0.5px solid rgba(255,255,255,0.1);
+  color:#999; font-size:11px; padding:3px 10px; border-radius:4px;
+}
+.hero-stats {
+  position:absolute; bottom:0; right:0; left:0; z-index:10;
+  display:flex; justify-content:flex-end; gap:0; padding: 0 48px 28px;
+}
+.hero-stat-row { display:flex; gap:32px; }
+.hstat { text-align:center; }
+.hstat-num { font-family:'Bebas Neue',sans-serif; font-size:28px; color:#fff; letter-spacing:1px; }
+.hstat-label { font-size:10px; color:#666; letter-spacing:1px; text-transform:uppercase; }
+
+/* ─── SECTION ────────────────────────────────── */
+.section { padding: 40px 48px; }
+.section + .section { padding-top: 0; }
+.section-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+.section-title {
+  font-family:'Bebas Neue',sans-serif; font-size:22px;
+  letter-spacing:2px; color:#fff;
+}
+.section-subtitle { font-size:12px; color:#666; margin-top:2px; }
+.see-all { font-size:12px; color:var(--red); text-decoration:none; letter-spacing:0.5px; font-weight:500; cursor:pointer; }
+.see-all:hover { color:#ff4444; }
+
+/* ─── CONTENT ROW ────────────────────────────── */
+.row-scroll { display:flex; gap:10px; overflow-x:auto; padding-bottom:8px; }
+.row-scroll::-webkit-scrollbar { height:2px; }
+.row-scroll::-webkit-scrollbar-thumb { background:#333; }
+
+.card {
+  flex-shrink:0; position:relative; cursor:pointer;
+  border-radius:8px; overflow:hidden;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.card:hover { transform:scale(1.04) translateY(-4px); box-shadow:0 16px 40px rgba(0,0,0,0.7); z-index:2; }
+.card-poster { width:150px; height:210px; display:flex; align-items:flex-end; position:relative; }
+.card-poster-wide { width:240px; height:135px; display:flex; align-items:flex-end; position:relative; }
+.card-overlay {
+  position:absolute; inset:0;
+  background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.3) 50%, transparent 100%);
+}
+.card-info { position:relative; z-index:1; padding:10px; width:100%; }
+.card-title { font-size:12px; font-weight:600; color:#fff; line-height:1.3; }
+.card-meta { font-size:10px; color:#aaa; margin-top:3px; }
+.card-badges { position:absolute; top:8px; left:8px; display:flex; gap:4px; z-index:2; }
+.badge-new { background:var(--red); color:#fff; font-size:9px; font-weight:700; padding:2px 7px; border-radius:3px; letter-spacing:0.5px; }
+.badge-top { background:var(--gold); color:#000; font-size:9px; font-weight:700; padding:2px 7px; border-radius:3px; }
+.badge-live { background:#22c55e; color:#fff; font-size:9px; font-weight:700; padding:2px 7px; border-radius:3px; letter-spacing:0.5px; animation: pulseLive 1s infinite; }
+@keyframes pulseLive { 0%,100%{opacity:1;} 50%{opacity:0.6;} }
+.badge-4k { background:rgba(124,58,237,0.8); color:#fff; font-size:9px; font-weight:700; padding:2px 7px; border-radius:3px; }
+.card-rating { position:absolute; bottom:8px; right:8px; z-index:2; display:flex; align-items:center; gap:3px; color:var(--gold); font-size:10px; font-weight:600; }
+
+/* Poster color variants */
+.p-purple  { background: linear-gradient(160deg,#0d0120 0%,#3b0764 50%,#7c3aed 100%); }
+.p-red     { background: linear-gradient(160deg,#1a0000 0%,#7f1d1d 50%,#e50914 100%); }
+.p-teal    { background: linear-gradient(160deg,#00150f 0%,#0f5132 50%,#10b981 100%); }
+.p-blue    { background: linear-gradient(160deg,#00061a 0%,#1e3a8a 50%,#3b82f6 100%); }
+.p-amber   { background: linear-gradient(160deg,#1a0f00 0%,#78350f 50%,#f59e0b 100%); }
+.p-pink    { background: linear-gradient(160deg,#1a0010 0%,#831843 50%,#ec4899 100%); }
+.p-slate   { background: linear-gradient(160deg,#0f1117 0%,#1e2333 50%,#334155 100%); }
+.p-green   { background: linear-gradient(160deg,#001a0a 0%,#14532d 50%,#22c55e 100%); }
+.p-orange  { background: linear-gradient(160deg,#1a0800 0%,#7c2d12 50%,#f97316 100%); }
+.p-indigo  { background: linear-gradient(160deg,#010118 0%,#1e1b4b 50%,#6366f1 100%); }
+
+/* ─── AI RECOMMENDATION BANNER ───────────────── */
+.ai-section {
+  margin: 8px 48px 32px;
+  background: linear-gradient(135deg, #0d0020 0%, #1a0040 40%, #000d1a 100%);
+  border: 0.5px solid rgba(124,58,237,0.3);
+  border-radius: 16px; padding: 36px 40px;
+  position:relative; overflow:hidden;
+}
+.ai-section::before {
+  content:''; position:absolute; top:-60px; right:-60px;
+  width:240px; height:240px; border-radius:50%;
+  background: radial-gradient(circle, rgba(124,58,237,0.3) 0%, transparent 70%);
+}
+.ai-section::after {
+  content:''; position:absolute; bottom:-40px; left:20%;
+  width:160px; height:160px; border-radius:50%;
+  background: radial-gradient(circle, rgba(229,9,20,0.2) 0%, transparent 70%);
+}
+.ai-inner { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:32px; flex-wrap:wrap; }
+.ai-left { flex:1; min-width:260px; }
+.ai-eyebrow {
+  font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase;
+  color:#a78bfa; margin-bottom:10px;
+  display:flex; align-items:center; gap:8px;
+}
+.ai-eyebrow::before { content:''; display:inline-block; width:20px; height:1.5px; background:#a78bfa; }
+.ai-title { font-family:'Bebas Neue',sans-serif; font-size:34px; letter-spacing:1.5px; color:#fff; line-height:1; margin-bottom:10px; }
+.ai-desc { font-size:14px; color:#888; line-height:1.6; max-width:380px; }
+.ai-chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+.ai-chip {
+  background:rgba(167,139,250,0.1); border:0.5px solid rgba(167,139,250,0.25);
+  color:#c4b5fd; font-size:12px; padding:5px 14px; border-radius:20px;
+  display:flex; align-items:center; gap:5px;
+}
+.ai-right { display:flex; gap:10px; align-items:stretch; }
+.ai-card {
+  background:rgba(255,255,255,0.04); border:0.5px solid rgba(255,255,255,0.08);
+  border-radius:12px; padding:16px; width:130px; text-align:center;
+}
+.ai-card-icon { font-size:24px; margin-bottom:8px; }
+.ai-card-label { font-size:11px; color:#888; }
+.ai-card-val { font-size:20px; font-weight:600; color:#fff; margin-top:2px; font-family:'Bebas Neue',sans-serif; letter-spacing:1px; }
+.btn-ai {
+  display:inline-flex; align-items:center; gap:8px;
+  background: linear-gradient(135deg,#7c3aed,#9333ea);
+  color:#fff; border:none; padding:12px 24px; border-radius:8px;
+  font-size:14px; font-weight:600; cursor:pointer;
+  font-family:'DM Sans',sans-serif; margin-top:20px;
+  transition: all 0.2s;
+}
+.btn-ai:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(124,58,237,0.4); }
+
+/* ─── FEATURED LARGE CARD ────────────────────── */
+.featured-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+.featured-main {
+  grid-column:1/3; grid-row:1/3;
+  border-radius:12px; overflow:hidden; cursor:pointer;
+  position:relative; height:340px;
+  transition: box-shadow 0.3s;
+}
+.featured-main:hover { box-shadow:0 20px 50px rgba(0,0,0,0.8); }
+.featured-small {
+  border-radius:10px; overflow:hidden; cursor:pointer;
+  position:relative; height:165px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.featured-small:hover { transform:scale(1.02); box-shadow:0 8px 24px rgba(0,0,0,0.6); }
+.featured-overlay {
+  position:absolute; inset:0;
+  background:linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.2) 60%, transparent 100%);
+}
+.featured-info { position:absolute; bottom:0; left:0; right:0; padding:20px; z-index:2; }
+.featured-title { font-family:'Bebas Neue',sans-serif; font-size:30px; letter-spacing:1px; color:#fff; }
+.featured-meta { font-size:12px; color:#aaa; margin-top:4px; display:flex; gap:10px; align-items:center; }
+.featured-meta-sep { color:#555; }
+.ft-badge { background:rgba(229,9,20,0.8); color:#fff; font-size:10px; font-weight:700; padding:2px 8px; border-radius:3px; }
+
+/* ─── CATEGORIES ─────────────────────────────── */
+.cat-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; }
+.cat-card {
+  border-radius:10px; padding:20px 16px;
+  display:flex; flex-direction:column; align-items:flex-start; gap:10px;
+  cursor:pointer; border:0.5px solid rgba(255,255,255,0.06);
+  transition:all 0.2s; position:relative; overflow:hidden;
+}
+.cat-card::after {
+  content:''; position:absolute; bottom:-20px; right:-20px;
+  width:70px; height:70px; border-radius:50%;
+  opacity:0.15; transition:all 0.3s;
+}
+.cat-card:hover { border-color:rgba(255,255,255,0.14); transform:translateY(-2px); }
+.cat-card:hover::after { transform:scale(1.4); opacity:0.25; }
+.cat-icon-wrap {
+  width:40px; height:40px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center; font-size:20px;
+}
+.cat-name { font-weight:600; font-size:14px; color:#fff; }
+.cat-count { font-size:11px; color:#777; }
+.c-movies   { background:#1a0505; } .c-movies::after { background:#e50914; } .c-movies .cat-icon-wrap { background:#2a0808; }
+.c-series   { background:#050d1a; } .c-series::after { background:#3b82f6; } .c-series .cat-icon-wrap { background:#081222; }
+.c-sports   { background:#051a0a; } .c-sports::after { background:#22c55e; } .c-sports .cat-icon-wrap { background:#082212; }
+.c-kids     { background:#1a1205; } .c-kids::after { background:#f59e0b; } .c-kids .cat-icon-wrap { background:#221808; }
+.c-news     { background:#0d0d1a; } .c-news::after { background:#8b5cf6; } .c-news .cat-icon-wrap { background:#121230; }
+.c-live     { background:#1a0510; } .c-live::after { background:#ec4899; } .c-live .cat-icon-wrap { background:#220818; }
+
+/* ─── PLANS ──────────────────────────────────── */
+.plans-section { padding:48px 48px; background:var(--bg2); }
+.plans-title { font-family:'Bebas Neue',sans-serif; font-size:36px; letter-spacing:2px; text-align:center; color:#fff; margin-bottom:6px; }
+.plans-sub { text-align:center; color:#777; font-size:14px; margin-bottom:36px; }
+.plans-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; max-width:900px; margin:0 auto; }
+.plan-card {
+  background:var(--bg3); border:0.5px solid rgba(255,255,255,0.08);
+  border-radius:14px; padding:28px; position:relative; transition:transform 0.2s;
+}
+.plan-card:hover { transform:translateY(-4px); }
+.plan-card.popular {
+  border-color:var(--red); background:linear-gradient(160deg,#1a0000,#0f0505);
+}
+.popular-badge {
+  position:absolute; top:-12px; left:50%; transform:translateX(-50%);
+  background:var(--red); color:#fff; font-size:10px; font-weight:700;
+  padding:3px 14px; border-radius:20px; letter-spacing:1px; white-space:nowrap;
+}
+.plan-name { font-size:12px; font-weight:700; letter-spacing:2px; color:#888; text-transform:uppercase; margin-bottom:8px; }
+.plan-price { font-family:'Bebas Neue',sans-serif; font-size:44px; color:#fff; letter-spacing:1px; line-height:1; }
+.plan-price span { font-size:16px; font-family:'DM Sans',sans-serif; color:#888; }
+.plan-features { margin:20px 0; list-style:none; display:flex; flex-direction:column; gap:10px; }
+.plan-features li { font-size:13px; color:#999; display:flex; gap:8px; align-items:flex-start; }
+.plan-features li::before { content:'✓'; color:#22c55e; font-weight:700; flex-shrink:0; }
+.plan-features li.no::before { content:'✕'; color:#555; }
+.plan-features li.no { color:#555; }
+.btn-plan {
+  width:100%; padding:11px; border-radius:8px; font-size:14px; font-weight:600;
+  cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s;
+  border:0.5px solid rgba(255,255,255,0.15); background:transparent; color:#fff;
+}
+.btn-plan:hover { background:rgba(255,255,255,0.08); }
+.btn-plan.red { background:var(--red); border-color:var(--red); }
+.btn-plan.red:hover { background:var(--red-dark); }
+
+/* ─── FOOTER ─────────────────────────────────── */
+footer {
+  background:#050505; border-top:0.5px solid var(--border);
+  padding:48px 48px 24px;
+}
+.footer-top { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:40px; margin-bottom:40px; }
+.footer-logo { font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:2px; color:var(--red); margin-bottom:12px; }
+.footer-desc { font-size:13px; color:#555; line-height:1.7; max-width:260px; }
+.footer-social { display:flex; gap:10px; margin-top:16px; }
+.social-btn {
+  width:34px; height:34px; border-radius:7px;
+  background:rgba(255,255,255,0.05); border:0.5px solid rgba(255,255,255,0.08);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:14px; transition:all 0.2s; color:#777; text-decoration:none;
+}
+.social-btn:hover { background:var(--red); color:#fff; border-color:var(--red); }
+.footer-col h4 { font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#555; margin-bottom:16px; }
+.footer-col a { display:block; font-size:13px; color:#666; text-decoration:none; margin-bottom:10px; transition:color 0.2s; }
+.footer-col a:hover { color:#fff; }
+.footer-bottom {
+  border-top:0.5px solid rgba(255,255,255,0.05); padding-top:20px;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.footer-copy { font-size:12px; color:#444; }
+.footer-lang {
+  background:rgba(255,255,255,0.05); border:0.5px solid rgba(255,255,255,0.1);
+  color:#888; padding:5px 12px; border-radius:5px; font-size:12px;
+}
+
+/* ─── SHIMMER LOADING ────────────────────────── */
+.shimmer {
+  background:linear-gradient(90deg,#1a1a1a 25%,#222 50%,#1a1a1a 75%);
+  background-size:200% 100%; animation:shimmer 1.5s infinite;
+}
+@keyframes shimmer { 0%{background-position:200% 0;} 100%{background-position:-200% 0;} }
+
+/* ─── MODAL ──────────────────────────────────── */
+.modal-overlay {
+  position:fixed; inset:0; z-index:2000; display:none;
+  background:rgba(0,0,0,0.85); backdrop-filter:blur(6px);
+  align-items:center; justify-content:center;
+}
+.modal-overlay.open { display:flex; }
+.modal {
+  background:var(--bg3); border:0.5px solid rgba(255,255,255,0.1);
+  border-radius:16px; width:90%; max-width:700px;
+  max-height:85vh; overflow:auto; position:relative;
+}
+.modal-hero { height:300px; position:relative; border-radius:16px 16px 0 0; overflow:hidden; }
+.modal-close {
+  position:absolute; top:12px; right:12px; z-index:10;
+  width:32px; height:32px; border-radius:50%;
+  background:rgba(0,0,0,0.6); border:0.5px solid rgba(255,255,255,0.2);
+  color:#fff; cursor:pointer; font-size:16px;
+  display:flex; align-items:center; justify-content:center;
+}
+.modal-body { padding:24px; }
+.modal-title { font-family:'Bebas Neue',sans-serif; font-size:32px; letter-spacing:1px; color:#fff; }
+.modal-meta { display:flex; gap:12px; margin:10px 0; flex-wrap:wrap; }
+.modal-tag { background:rgba(255,255,255,0.06); border:0.5px solid rgba(255,255,255,0.1); color:#aaa; font-size:12px; padding:3px 10px; border-radius:4px; }
+.modal-desc { font-size:14px; color:#888; line-height:1.7; margin:16px 0; }
+.modal-actions { display:flex; gap:10px; }
+
+/* ─── AI RECOMMENDATION MODAL ────────────────── */
+.ai-rec-section { padding:32px 48px 8px; }
+.ai-rec-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:16px; }
+.ai-rec-card {
+  background:var(--bg3); border:0.5px solid rgba(255,255,255,0.07);
+  border-radius:12px; padding:16px; position:relative; cursor:pointer;
+  transition:all 0.2s;
+}
+.ai-rec-card:hover { border-color:rgba(124,58,237,0.4); transform:translateY(-2px); }
+.ai-rec-poster { height:120px; border-radius:8px; margin-bottom:12px; }
+.ai-rec-match {
+  position:absolute; top:12px; right:12px;
+  background:rgba(124,58,237,0.85); color:#fff;
+  font-size:10px; font-weight:700; padding:3px 8px; border-radius:4px;
+}
+.ai-rec-title { font-size:13px; font-weight:600; color:#fff; margin-bottom:4px; }
+.ai-rec-why { font-size:11px; color:#777; line-height:1.4; }
+
+/* ─── CONTINUE WATCHING ──────────────────────── */
+.cw-card { flex-shrink:0; width:240px; border-radius:10px; overflow:hidden; position:relative; cursor:pointer; }
+.cw-card:hover .cw-overlay { opacity:1; }
+.cw-thumb { width:240px; height:135px; position:relative; }
+.cw-progress { position:absolute; bottom:0; left:0; right:0; height:3px; background:rgba(255,255,255,0.15); }
+.cw-progress-fill { height:100%; background:var(--red); border-radius:0 2px 2px 0; }
+.cw-overlay {
+  position:absolute; inset:0; background:rgba(0,0,0,0.5);
+  display:flex; align-items:center; justify-content:center;
+  opacity:0; transition:opacity 0.2s;
+}
+.play-circle {
+  width:44px; height:44px; border-radius:50%;
+  background:rgba(229,9,20,0.9); display:flex; align-items:center; justify-content:center;
+}
+.cw-info { padding:10px; background:var(--bg3); }
+.cw-title { font-size:13px; font-weight:600; color:#fff; }
+.cw-sub { font-size:11px; color:#777; margin-top:3px; }
+
+/* ─── TOP 10 ─────────────────────────────────── */
+.top10-row { display:flex; gap:10px; overflow-x:auto; padding-bottom:8px; }
+.top10-card { flex-shrink:0; width:160px; cursor:pointer; position:relative; }
+.top10-num {
+  position:absolute; bottom:-10px; left:-8px; z-index:3;
+  font-family:'Bebas Neue',sans-serif; font-size:72px; color:#111;
+  -webkit-text-stroke:2px rgba(255,255,255,0.15); line-height:1;
+  pointer-events:none; user-select:none;
+}
+.top10-poster { width:160px; height:225px; border-radius:8px; position:relative; overflow:hidden; transition:transform 0.3s; }
+.top10-card:hover .top10-poster { transform:scale(1.04) translateY(-4px); }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-logo">CineMatch</div>
+  <div class="nav-links">
+    <a href="#" class="active">Home</a>
+    <a href="/airec.html">CM Picks</a>
+    <a href="#">Movies</a>
+    <a href="#">Series</a>
+    <a href="#">Sports</a>
+    <a href="#">Kids</a>
+    <a href="#">News</a>
+    <a href="#">Live TV</a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Search movies, shows..."/>
+    </div>
+    <button class="btn-login">Sign In</button>
+    <button class="btn-signup">Start Free Trial</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-noise"></div>
+  <div class="hero-poster-group">
+    <div class="hero-poster hp1"></div>
+    <div class="hero-poster hp2"></div>
+    <div class="hero-poster hp3"></div>
+    <div class="hero-poster hp4"></div>
+    <div class="hero-poster hp5"></div>
+    <div class="hero-poster hp6"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">AI Matched For You</div>
+    <h1 class="hero-title">
+      <span class="line1">Infinite Stories.</span>
+      <span class="line2">Perfect Match.</span>
+    </h1>
+    <p class="hero-tagline">Because great content finds you.</p>
+    <p class="hero-desc">CineMatch's AI learns your taste across movies, series, sports, kids & news and surfaces exactly what you want to watch, before you even know you want it.</p>
+    <div class="hero-actions">
+      <button class="btn-play" onclick="openModal()">
+        <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+        Watch Now
+      </button>
+      <button class="btn-info">+ More Info</button>
+    </div>
+    <div class="hero-meta">
+      <div class="hero-rating">★ 9.1 / 10</div>
+      <div class="hero-tags">
+        <span class="hero-tag">2025</span>
+        <span class="hero-tag">Action</span>
+        <span class="hero-tag">Thriller</span>
+        <span class="hero-tag">4K HDR</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat-row">
+      <div class="hstat"><div class="hstat-num">50K+</div><div class="hstat-label">Titles</div></div>
+      <div class="hstat"><div class="hstat-num">12M+</div><div class="hstat-label">Users</div></div>
+      <div class="hstat"><div class="hstat-num">20+</div><div class="hstat-label">Languages</div></div>
+      <div class="hstat"><div class="hstat-num">98%</div><div class="hstat-label">Match Score</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTINUE WATCHING -->
+<section class="section">
+  <div class="section-header">
+    <div>
+      <div class="section-title">Continue Watching</div>
+      <div class="section-subtitle">Pick up where you left off</div>
+    </div>
+    <span class="see-all">Manage →</span>
+  </div>
+  <div class="row-scroll" style="gap:12px;">
+    <div class="cw-card">
+      <div class="cw-thumb p-purple">
+        <div class="cw-progress"><div class="cw-progress-fill" style="width:65%"></div></div>
+        <div class="cw-overlay"><div class="play-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+      </div>
+      <div class="cw-info"><div class="cw-title">Sacred Games S2</div><div class="cw-sub">E5 • 35 min left</div></div>
+    </div>
+    <div class="cw-card">
+      <div class="cw-thumb p-blue">
+        <div class="cw-progress"><div class="cw-progress-fill" style="width:30%"></div></div>
+        <div class="cw-overlay"><div class="play-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+      </div>
+      <div class="cw-info"><div class="cw-title">The Big Bang</div><div class="cw-sub">1h 22 min left</div></div>
+    </div>
+    <div class="cw-card">
+      <div class="cw-thumb p-teal">
+        <div class="cw-progress"><div class="cw-progress-fill" style="width:80%"></div></div>
+        <div class="cw-overlay"><div class="play-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+      </div>
+      <div class="cw-info"><div class="cw-title">IPL 2025 Highlights</div><div class="cw-sub">18 min left</div></div>
+    </div>
+    <div class="cw-card">
+      <div class="cw-thumb p-amber">
+        <div class="cw-progress"><div class="cw-progress-fill" style="width:10%"></div></div>
+        <div class="cw-overlay"><div class="play-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+      </div>
+      <div class="cw-info"><div class="cw-title">Scam 2003</div><div class="cw-sub">E1 • Just started</div></div>
+    </div>
+    <div class="cw-card">
+      <div class="cw-thumb p-red">
+        <div class="cw-progress"><div class="cw-progress-fill" style="width:55%"></div></div>
+        <div class="cw-overlay"><div class="play-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+      </div>
+      <div class="cw-info"><div class="cw-title">Dark Origins</div><div class="cw-sub">52 min left</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- AI RECOMMENDATION BANNER -->
+<div class="ai-section">
+  <div class="ai-inner">
+    <div class="ai-left">
+      <div class="ai-eyebrow">CineMatch AI Engine</div>
+      <div class="ai-title">Your Taste.<br>Perfectly Decoded.</div>
+      <div class="ai-desc">Our recommendation engine analyses 200+ signals watch time, genre affinity, language preference, time of day, ratings, and mood patterns to serve content you'll actually love.</div>
+      <div class="ai-chips">
+        <span class="ai-chip">🧠 Mood Detection</span>
+        <span class="ai-chip">🌐 Language Aware</span>
+        <span class="ai-chip">⏱ Watch Pattern Analysis</span>
+        <span class="ai-chip">👨‍👩‍👧 Profile Based</span>
+      </div>
+      <button class="btn-ai">Explore AI Picks →</button>
+    </div>
+    <div class="ai-right">
+      <div class="ai-card">
+        <div class="ai-card-icon">🎯</div>
+        <div class="ai-card-label">Match Accuracy</div>
+        <div class="ai-card-val">98%</div>
+      </div>
+      <div class="ai-card">
+        <div class="ai-card-icon">📊</div>
+        <div class="ai-card-label">Signals Used</div>
+        <div class="ai-card-val">200+</div>
+      </div>
+      <div class="ai-card">
+        <div class="ai-card-icon">⚡</div>
+        <div class="ai-card-label">Avg. Discovery</div>
+        <div class="ai-card-val">2 MIN</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AI RECOMMENDATIONS ROW -->
+<div class="ai-rec-section">
+  <div class="section-header">
+    <div>
+      <div class="section-title" style="color:#c4b5fd;">Because You Watched Sacred Games</div>
+      <div class="section-subtitle">AI matched titles based on your taste profile</div>
+    </div>
+    <span class="see-all">Refresh picks →</span>
+  </div>
+  <div class="ai-rec-grid">
+    <div class="ai-rec-card">
+      <div class="ai-rec-poster p-indigo"></div>
+      <div class="ai-rec-match">97% Match</div>
+      <div class="ai-rec-title">Mirzapur S3</div>
+      <div class="ai-rec-why">Crime thriller • Similar pacing & intensity</div>
+    </div>
+    <div class="ai-rec-card">
+      <div class="ai-rec-poster p-slate"></div>
+      <div class="ai-rec-match">94% Match</div>
+      <div class="ai-rec-title">Delhi Crime S2</div>
+      <div class="ai-rec-why">Based on real events • High drama</div>
+    </div>
+    <div class="ai-rec-card">
+      <div class="ai-rec-poster p-red"></div>
+      <div class="ai-rec-match">91% Match</div>
+      <div class="ai-rec-title">The Family Man</div>
+      <div class="ai-rec-why">Spy thriller • Manoj Bajpayee</div>
+    </div>
+    <div class="ai-rec-card">
+      <div class="ai-rec-poster p-purple"></div>
+      <div class="ai-rec-match">88% Match</div>
+      <div class="ai-rec-title">Aarya S3</div>
+      <div class="ai-rec-why">Crime drama • Strong female lead</div>
+    </div>
+  </div>
+</div>
+
+<!-- TRENDING NOW -->
+<section class="section" style="padding-top:32px;">
+  <div class="section-header">
+    <div>
+      <div class="section-title">Trending Now</div>
+      <div class="section-subtitle">What India is watching</div>
+    </div>
+    <span class="see-all">See all →</span>
+  </div>
+  <div class="row-scroll">
+    <div class="card"><div class="card-poster p-purple"><div class="card-overlay"></div><div class="card-badges"><span class="badge-new">NEW</span></div><div class="card-rating">★ 8.9</div><div class="card-info"><div class="card-title">Dark Origins</div><div class="card-meta">Thriller • 2024</div></div></div></div>
+    <div class="card"><div class="card-poster p-red"><div class="card-overlay"></div><div class="card-badges"><span class="badge-top">TOP 5</span></div><div class="card-rating">★ 9.1</div><div class="card-info"><div class="card-title">Mirzapur S3</div><div class="card-meta">Crime • Series</div></div></div></div>
+    <div class="card"><div class="card-poster p-teal"><div class="card-overlay"></div><div class="card-badges"><span class="badge-live">LIVE</span></div><div class="card-info"><div class="card-title">IPL 2025</div><div class="card-meta">MI vs RCB</div></div></div></div>
+    <div class="card"><div class="card-poster p-blue"><div class="card-overlay"></div><div class="card-badges"><span class="badge-4k">4K</span></div><div class="card-rating">★ 8.4</div><div class="card-info"><div class="card-title">The Big Bang</div><div class="card-meta">Sci-Fi • 2025</div></div></div></div>
+    <div class="card"><div class="card-poster p-amber"><div class="card-overlay"></div><div class="card-rating">★ 8.7</div><div class="card-info"><div class="card-title">Scam 2003</div><div class="card-meta">Drama • Series</div></div></div></div>
+    <div class="card"><div class="card-poster p-pink"><div class="card-overlay"></div><div class="card-badges"><span class="badge-new">NEW</span></div><div class="card-rating">★ 7.9</div><div class="card-info"><div class="card-title">Love in Tokyo</div><div class="card-meta">Romance • 2025</div></div></div></div>
+    <div class="card"><div class="card-poster p-slate"><div class="card-overlay"></div><div class="card-rating">★ 8.2</div><div class="card-info"><div class="card-title">Delhi Crime S2</div><div class="card-meta">Crime • 2024</div></div></div></div>
+    <div class="card"><div class="card-poster p-green"><div class="card-overlay"></div><div class="card-rating">★ 8.5</div><div class="card-info"><div class="card-title">Jungle Rush</div><div class="card-meta">Action • 2025</div></div></div></div>
+    <div class="card"><div class="card-poster p-orange"><div class="card-overlay"></div><div class="card-badges"><span class="badge-top">TOP 10</span></div><div class="card-rating">★ 7.6</div><div class="card-info"><div class="card-title">Fire & Ice</div><div class="card-meta">Fantasy • 2025</div></div></div></div>
+  </div>
+</section>
+
+<!-- TOP 10 IN INDIA -->
+<section class="section" style="padding-top:0;">
+  <div class="section-header">
+    <div>
+      <div class="section-title">Top 10 in India Today</div>
+      <div class="section-subtitle">Ranked by watch hours in the last 24hrs</div>
+    </div>
+    <span class="see-all">Full chart →</span>
+  </div>
+  <div class="top10-row">
+    <div class="top10-card"><div class="top10-num">1</div><div class="top10-poster p-red"><div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.8) 0%,transparent 60%);"></div><div style="position:absolute;bottom:10px;left:10px;right:10px;"><div style="font-size:12px;font-weight:600;color:#fff;">Mirzapur S3</div></div></div></div>
+    <div class="top10-card"><div class="top10-num">2</div><div class="top10-poster p-purple"><div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.8) 0%,transparent 60%);"></div><div style="position:absolute;bottom:10px;left:10px;right:10px;"><div style="font-size:12px;font-weight:600;color:#fff;">Dark Origins</div></div></div></div>
+    <div class="top10-card"><div class="top10-num">3</div><div class="top10-poster p-teal"><div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.8) 0%,transparent 60%);"></div><div style="position:absolute;bottom:10px;left:10px;right:10px;"><div style="font-size:12px;font-weight:600;color:#fff;">IPL 2025</div></div></div></div>
+    <div class="top10-card"><div class="top10-num">4</div><div class="top10-poster p-amber"><div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.8) 0%,transparent 60%);"></div><div style="position:absolute;bottom:10px;left:10px;right:10px;"><div style="font-size:12px;font-weight:600;color:#fff;">Scam 2003</div></div></div></div>
+    <div class="top10-card"><div class="top10-num">5</div><div class="top10-poster p-blue"><div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.8) 0%,transparent 60%);"></div><div style="position:absolute;bottom:10px;left:10px;right:10px;"><div style="font-size:12px;font-weight:600;color:#fff;">The Big Bang</div></div></div></div>
+    <div class="top10-card"><div class="top10-num">6</div><div class="top10-poster p-slate"><div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.8) 0%,transparent 60%);"></div><div style="position:absolute;bottom:10px;left:10px;right:10px;"><div style="font-size:12px;font-weight:600;color:#fff;">Delhi Crime S2</div></div></div></div>
+    <div class="top10-card"><div class="top10-num">7</div><div class="top10-poster p-pink"><div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.8) 0%,transparent 60%);"></div><div style="position:absolute;bottom:10px;left:10px;right:10px;"><div style="font-size:12px;font-weight:600;color:#fff;">Love in Tokyo</div></div></div></div>
+    <div class="top10-card"><div class="top10-num">8</div><div class="top10-poster p-green"><div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.8) 0%,transparent 60%);"></div><div style="position:absolute;bottom:10px;left:10px;right:10px;"><div style="font-size:12px;font-weight:600;color:#fff;">Jungle Rush</div></div></div></div>
+    <div class="top10-card"><div class="top10-num">9</div><div class="top10-poster p-orange"><div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.8) 0%,transparent 60%);"></div><div style="position:absolute;bottom:10px;left:10px;right:10px;"><div style="font-size:12px;font-weight:600;color:#fff;">Fire & Ice</div></div></div></div>
+    <div class="top10-card"><div class="top10-num">10</div><div class="top10-poster p-indigo"><div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.8) 0%,transparent 60%);"></div><div style="position:absolute;bottom:10px;left:10px;right:10px;"><div style="font-size:12px;font-weight:600;color:#fff;">Aarya S3</div></div></div></div>
+  </div>
+</section>
+
+<!-- FEATURED SPOTLIGHT -->
+<section class="section" style="padding-top:0;">
+  <div class="section-header">
+    <div>
+      <div class="section-title">Featured Spotlight</div>
+      <div class="section-subtitle">Editor's picks this week</div>
+    </div>
+    <span class="see-all">All spotlights →</span>
+  </div>
+  <div class="featured-grid">
+    <div class="featured-main p-purple">
+      <div class="featured-overlay"></div>
+      <div style="position:absolute;top:16px;left:16px;z-index:2;"><span class="ft-badge">EXCLUSIVE</span></div>
+      <div class="featured-info">
+        <div class="featured-title">The Quantum Files</div>
+        <div class="featured-meta"><span>★ 9.4</span><span class="featured-meta-sep">•</span><span>Sci-Fi Thriller</span><span class="featured-meta-sep">•</span><span>2025</span><span class="featured-meta-sep">•</span><span>4K HDR</span></div>
+      </div>
+    </div>
+    <div class="featured-small p-red">
+      <div class="featured-overlay"></div>
+      <div style="position:absolute;top:10px;left:10px;z-index:2;"><span class="ft-badge">SERIES</span></div>
+      <div class="featured-info" style="padding:12px;">
+        <div class="featured-title" style="font-size:20px;">Blood Oath</div>
+        <div class="featured-meta" style="font-size:11px;"><span>★ 8.8</span><span class="featured-meta-sep">•</span><span>Crime</span></div>
+      </div>
+    </div>
+    <div class="featured-small p-teal">
+      <div class="featured-overlay"></div>
+      <div style="position:absolute;top:10px;left:10px;z-index:2;"><span class="badge-live">LIVE</span></div>
+      <div class="featured-info" style="padding:12px;">
+        <div class="featured-title" style="font-size:20px;">IPL 2025 Final</div>
+        <div class="featured-meta" style="font-size:11px;"><span>MI vs RCB</span><span class="featured-meta-sep">•</span><span>Sports</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BROWSE BY CATEGORY -->
+<section class="section" style="padding-top:0;">
+  <div class="section-header">
+    <div class="section-title">Browse by Category</div>
+  </div>
+  <div class="cat-grid">
+    <div class="cat-card c-movies">
+      <div class="cat-icon-wrap">🎬</div>
+      <div class="cat-name">Movies</div>
+      <div class="cat-count">18,000+ titles</div>
+    </div>
+    <div class="cat-card c-series">
+      <div class="cat-icon-wrap">📺</div>
+      <div class="cat-name">Web Series</div>
+      <div class="cat-count">4,200+ shows</div>
+    </div>
+    <div class="cat-card c-sports">
+      <div class="cat-icon-wrap">🏏</div>
+      <div class="cat-name">Sports</div>
+      <div class="cat-count">Live & replays</div>
+    </div>
+    <div class="cat-card c-kids">
+      <div class="cat-icon-wrap">⭐</div>
+      <div class="cat-name">Kids Zone</div>
+      <div class="cat-count">2,500+ titles</div>
+    </div>
+    <div class="cat-card c-news">
+      <div class="cat-icon-wrap">📰</div>
+      <div class="cat-name">News</div>
+      <div class="cat-count">50+ channels</div>
+    </div>
+    <div class="cat-card c-live">
+      <div class="cat-icon-wrap">📡</div>
+      <div class="cat-name">Live TV</div>
+      <div class="cat-count">400+ channels</div>
+    </div>
+  </div>
+</section>
+
+<!-- PLANS -->
+<section class="plans-section">
+  <div class="plans-title">Choose Your Plan</div>
+  <div class="plans-sub">All plans include a 7-day free trial. Cancel anytime.</div>
+  <div class="plans-grid">
+    <div class="plan-card">
+      <div class="plan-name">Basic</div>
+      <div class="plan-price">₹149<span>/month</span></div>
+      <ul class="plan-features">
+        <li>Full movie & series library</li>
+        <li>HD streaming (720p)</li>
+        <li>1 screen at a time</li>
+        <li>AI recommendations</li>
+        <li class="no">Sports & Live TV</li>
+        <li class="no">4K Ultra HD</li>
+      </ul>
+      <button class="btn-plan">Start Free Trial</button>
+    </div>
+    <div class="plan-card popular">
+      <div class="popular-badge">MOST POPULAR</div>
+      <div class="plan-name">Premium</div>
+      <div class="plan-price">₹299<span>/month</span></div>
+      <ul class="plan-features">
+        <li>Full movie & series library</li>
+        <li>4K Ultra HD + HDR</li>
+        <li>4 screens simultaneously</li>
+        <li>Advanced AI recommendations</li>
+        <li>Sports, IPL & Live TV</li>
+        <li>Download & watch offline</li>
+      </ul>
+      <button class="btn-plan red">Get Premium</button>
+    </div>
+    <div class="plan-card">
+      <div class="plan-name">Family</div>
+      <div class="plan-price">₹499<span>/month</span></div>
+      <ul class="plan-features">
+        <li>Everything in Premium</li>
+        <li>6 profiles + Kids mode</li>
+        <li>6 screens simultaneously</li>
+        <li>Per-profile AI engine</li>
+        <li>Parental controls</li>
+        <li>Priority customer support</li>
+      </ul>
+      <button class="btn-plan">Get Family Plan</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo">CineMatch</div>
+      <div class="footer-desc">India's smartest streaming platform. AI-matched content for every mood, every moment, every member of your family.</div>
+      <div class="footer-social">
+        <a class="social-btn" href="#">𝕏</a>
+        <a class="social-btn" href="#">f</a>
+        <a class="social-btn" href="#">in</a>
+        <a class="social-btn" href="#">▶</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#">About Us</a>
+      <a href="#">Careers</a>
+      <a href="#">Press</a>
+      <a href="#">Investors</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="#">Help Center</a>
+      <a href="#">Account</a>
+      <a href="#">Contact Us</a>
+      <a href="#">Devices</a>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Use</a>
+      <a href="#">Cookie Policy</a>
+      <a href="#">Do Not Sell</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 CineMatch Technologies Pvt. Ltd. All rights reserved.</div>
+    <select class="footer-lang">
+      <option>🌐 English</option>
+      <option>हिंदी</option>
+      <option>मराठी</option>
+      <option>தமிழ்</option>
+      <option>తెలుగు</option>
+    </select>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-hero p-purple">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="featured-overlay"></div>
+      <div class="featured-info" style="padding:24px;">
+        <div class="featured-title" style="font-size:36px;">Dark Origins</div>
+        <div class="featured-meta"><span>★ 8.9</span><span class="featured-meta-sep">•</span><span>2025</span><span class="featured-meta-sep">•</span><span>2h 14m</span><span class="featured-meta-sep">•</span><span>4K HDR</span></div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-meta">
+        <span class="modal-tag">Thriller</span>
+        <span class="modal-tag">Action</span>
+        <span class="modal-tag">Mystery</span>
+        <span class="modal-tag">4K HDR</span>
+        <span class="modal-tag">Dolby Atmos</span>
+      </div>
+      <div class="modal-desc">When a classified government experiment goes wrong, a team of scientists must race against time to uncover the dark origins of a phenomenon threatening to rewrite human history. Starring Nawazuddin Siddiqui and Radhika Apte in a gripping original CineMatch film.</div>
+      <div class="modal-actions">
+        <button class="btn-play">
+          <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+          Play Now
+        </button>
+        <button class="btn-info">+ My List</button>
+        <button class="btn-info">Share</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+function openModal() {
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+document.querySelectorAll('.card, .cw-card, .top10-card, .featured-main, .featured-small').forEach(card => {
+  card.addEventListener('click', openModal);
+});
+</script>
+</body>
+</html>
